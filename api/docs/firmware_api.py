@@ -1,4 +1,4 @@
-from .base_docs import Docs
+from utils.base_docs import Docs
 
 request_firmwares: Docs = {
     "summary": "Запрос списка доступных прошивок для обновления устройства",
@@ -20,6 +20,22 @@ request_firmwares: Docs = {
         },
         422: {
             "description": "Недостаточно и/или неверно заполнены параметры запроса.",
+        }
+    }
+}
+
+request_files: Docs = {
+    "summary": "Ответ на запрос файла прошивки из списка",
+    "description": """
+    ```
+    Данные запроса передаются в виде URL.
+    """,
+    "responses": {
+        200: {
+            "description": "Файл прошивки успешно выдан.",
+        }, 
+        400: {
+            "description": "Неверные параметры запроса.",
         }
     }
 }

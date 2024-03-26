@@ -1,5 +1,5 @@
-from fastapi import APIRouter, UploadFile, File
-from fastapi.responses import JSONResponse
+from fastapi import APIRouter, UploadFile
+from fastapi.responses import FileResponse
 
 from .models import Firmware, FirmwareList
 import psycopg
@@ -15,9 +15,6 @@ async def firmwares(firmwares: FirmwareList) -> FirmwareList:
     return firmwares
 
 
-# @router.post("/file/upload-file")
-# def upload_file(file: UploadFile) -> bytes:
-#     return file.file.read()
 
 # @router.get("/db_check")
 # def db_check() -> str:
