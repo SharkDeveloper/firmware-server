@@ -1,0 +1,8 @@
+env
+.env
+test.env
+__pycache__
+.vscode
+.ruff_cache
+.mypy_cache
+
