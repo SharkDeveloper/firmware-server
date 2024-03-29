@@ -12,6 +12,8 @@ uvicorn = "^0.29.0"
 python-multipart = "^0.0.9"
 sqlalchemy = "^2.0.28"
 psycopg = "^3.1.18"
+aiofiles = "^23.2.1"
+types-aiofiles = "^23.2.0.20240311"
 
 [tool.poetry.scripts]
 start = "firmware-server.main:start"

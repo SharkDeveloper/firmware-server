@@ -1,21 +1,56 @@
-from fastapi import APIRouter, UploadFile
-from fastapi.responses import FileResponse
+from fastapi import APIRouter, UploadFile, File, Form
+from pydantic import NaiveDatetime
 
-from .models import Firmware, FirmwareList
-import psycopg
+from typing import Annotated, Any
 
-from .docs.firmware_api import request_firmwares
+from .schemas import Firmware, FirmwareList
+import psycopg, aiofiles
+
+from .docs.firmware_api import request_firmwares, upload_files
 
 router =  APIRouter()
 
 
 
-@router.post("/api/firmwares", **request_firmwares) #type: ignore 
+@router.post("/api/firmwares", response_model_exclude_none=True, **request_firmwares) #type: ignore 
 async def firmwares(firmwares: FirmwareList) -> FirmwareList:
     return firmwares
 
+@router.post("/api/upload", **upload_files) #type: ignore
+async def upload_file(
+    type: Annotated[str, Form()],
+    hardware: Annotated[str, Form()],
+    firmware: Annotated[str, Form()],
+    description: Annotated[str, Form()],
+    time: Annotated[NaiveDatetime, Form()],
+    firmware_file: Annotated[UploadFile, File()],
+    ) -> Any:
+        async with aiofiles.open("firmwares/" + (firmware_file.filename or "firmware"), 'wb') as out_file:
+            content = firmware_file.file.read()
+            await out_file.write(content)
+        return {
+        "type": type,
+        "hardware": hardware,
+        "firmware": firmware,
+        "description": description,
+        "time": time,
+        "file": firmware_file.file.read()
+    }
+# async def upload_file(firmware: UploadFirmware = Form(...), firmware_file: UploadFile = File(...) ) -> bytes:
+#     form_data = firmware_file.file.read()
+#     return form_data
 
-
+# @router.post("/files/")
+# async def create_file(
+#         token: Annotated[str, Form()],
+#         file: Annotated[bytes, File()],
+#         fileb: Annotated[UploadFile, File()],
+#         ) -> Any:
+#         return {
+#             "file_size": len(file),
+#             "token": token,
+#             "fileb_content_type": fileb.content_type,
+#         }
 # @router.get("/db_check")
 # def db_check() -> str:
 #     conn = psycopg.connect("dbname=testdb user=postgres password=postgres host=localhost port=5432")
