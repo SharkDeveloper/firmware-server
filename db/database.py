@@ -1,12 +1,19 @@
-from sqlalchemy import create_engine
-from sqlalchemy.ext.declarative import declarative_base
-from sqlalchemy.orm import sessionmaker
+from db import session
+from models.firmwares import FirmwareFiles
 
-SQLALCHEMY_DATABASE_URL = "postgresql://postgres:postgres_db@localhost/firmware_server"
 
-engine = create_engine(
-    SQLALCHEMY_DATABASE_URL, connect_args={"check_same_thread": False}
-)
-SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+def add_firmware(type, hardware, firmware, description, time, url):
+    new_firmware = FirmwareFiles(
+        type=type,
+        hardware=hardware,
+        firmware=firmware,
+        description=description,
+        time=time,
+        url=url,
+    )
+    session.add(new_firmware)
+    session.commit()
 
-Base = declarative_base()
+
+def Test():
+    print(session.query(FirmwareFiles).all())

@@ -20,8 +20,8 @@ request_firmwares: Docs = {
         },
         422: {
             "description": "Недостаточно и/или неверно заполнены параметры запроса.",
-        }
-    }
+        },
+    },
 }
 
 request_files: Docs = {
@@ -33,11 +33,11 @@ request_files: Docs = {
     "responses": {
         200: {
             "description": "Файл прошивки успешно выдан.",
-        }, 
+        },
         400: {
             "description": "Неверные параметры запроса.",
-        }
-    }
+        },
+    },
 }
 
 upload_files: Docs = {
@@ -57,5 +57,5 @@ upload_files: Docs = {
         200: {
             "description": "Файл прошивки успешно добавлен.",
         }
-    }
+    },
 }

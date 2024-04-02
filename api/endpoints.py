@@ -1,22 +1,23 @@
-from fastapi import APIRouter, UploadFile, File, Form
+from typing import Annotated
+
+import aiofiles
+from fastapi import APIRouter, File, Form, UploadFile
 from pydantic import NaiveDatetime
 
-from typing import Annotated, Any
-
-from .schemas import Firmware, FirmwareList
-import psycopg, aiofiles
+from db.database import add_firmware
 
 from .docs.firmware_api import request_firmwares, upload_files
+from .schemas import FirmwareList
 
-router =  APIRouter()
+router = APIRouter()
 
 
-
-@router.post("/api/firmwares", response_model_exclude_none=True, **request_firmwares) #type: ignore 
+@router.post("/api/firmwares", response_model_exclude_none=True, **request_firmwares)  # type: ignore
 async def firmwares(firmwares: FirmwareList) -> FirmwareList:
     return firmwares
 
-@router.post("/api/upload", **upload_files) #type: ignore
+
+@router.post("/api/upload", **upload_files)  # type: ignore
 async def upload_file(
     type: Annotated[str, Form()],
     hardware: Annotated[str, Form()],
@@ -24,18 +25,26 @@ async def upload_file(
     description: Annotated[str, Form()],
     time: Annotated[NaiveDatetime, Form()],
     firmware_file: Annotated[UploadFile, File()],
-    ) -> Any:
-        async with aiofiles.open("firmwares/" + (firmware_file.filename or "firmware"), 'wb') as out_file:
-            content = firmware_file.file.read()
-            await out_file.write(content)
-        return {
-        "type": type,
-        "hardware": hardware,
-        "firmware": firmware,
-        "description": description,
-        "time": time,
-        "file": firmware_file.file.read()
+) -> dict:
+    async with aiofiles.open(
+        "firmwares/" + (firmware_file.filename or "firmware"), "wb"
+    ) as out_file:
+        content = firmware_file.file.read()
+        await out_file.write(content)
+    add_firmware(
+        type,
+        hardware,
+        firmware,
+        description,
+        time,
+        "firmwares/" + firmware_file.filename,
+    )
+    return {
+        "filename": firmware_file.filename,
+        "content_type": firmware_file.content_type,
     }
+
+
 # async def upload_file(firmware: UploadFirmware = Form(...), firmware_file: UploadFile = File(...) ) -> bytes:
 #     form_data = firmware_file.file.read()
 #     return form_data
@@ -60,4 +69,3 @@ async def upload_file(
 #         return "db not connected"
 #     finally:
 #         conn.close()
-

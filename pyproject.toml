@@ -14,6 +14,8 @@ sqlalchemy = "^2.0.28"
 psycopg = "^3.1.18"
 aiofiles = "^23.2.1"
 types-aiofiles = "^23.2.0.20240311"
+alembic = "^1.13.1"
+python-dotenv = "^1.0.1"
 
 [tool.poetry.scripts]
 start = "firmware-server.main:start"
@@ -25,7 +27,7 @@ ruff = "^0.3.4"
 
 [tool.ruff] 
 # Enable pycodestyle (`E`) and Pyflakes (`F`) codes by default. 
-select = ["F", "E", "W", "I001"] 
+select = ["F", "E", "W", "I001", "N"] 
 ignore = [] 
  
 # Allow autofix for all enabled rules (when `--fix`) is provided. 
