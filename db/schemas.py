@@ -1,4 +1,4 @@
-from pydantic import BaseModel, NaiveDatetime
+from pydantic import BaseModel, NaiveDatetime, ConfigDict
 
 
 class Firmware(BaseModel):
@@ -8,3 +8,5 @@ class Firmware(BaseModel):
     description: str | None = None
     time: NaiveDatetime | None = None
     url: str | None = None
+    
+    model_config = ConfigDict(from_attributes=True)

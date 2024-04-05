@@ -1,21 +1,29 @@
-from typing import Annotated
+from typing import Annotated, Any
 
 import aiofiles
 from fastapi import APIRouter, File, Form, UploadFile
 from pydantic import NaiveDatetime
-
-from db.database import add_firmware
-
-from .docs.firmware_api import request_firmwares, upload_files
+from db.database import Database
+from .docs.firmware_api import request_firmwares, upload_files, get_firmwares
 from .schemas import FirmwareList
+from db.schemas import Firmware
 
 router = APIRouter()
 
+db = Database()
 
-@router.post("/api/firmwares", response_model_exclude_none=True, **request_firmwares)  # type: ignore
-async def firmwares(firmwares: FirmwareList) -> FirmwareList:
-    return firmwares
+@router.post("/api/firmwares", response_model=list[Firmware],  response_model_exclude_none=True, **request_firmwares)  # type: ignore
+async def firmwares(firmwares: FirmwareList) -> list:
+    firmwaresList = []
+    for firmware in firmwares.firmwares:
+        firmware = db.get_firmwares(firmware.type, firmware.hardware)
+        print(firmware)
+        firmwaresList.extend(firmware)
+    return firmwaresList
 
+@router.get("/api/firmwares/all", response_model=list[Firmware], **get_firmwares)  # type: ignore
+async def firmwares() -> list:
+    return db.get_firmwares("all", "all")
 
 @router.post("/api/upload", **upload_files)  # type: ignore
 async def upload_file(
@@ -31,13 +39,13 @@ async def upload_file(
     ) as out_file:
         content = firmware_file.file.read()
         await out_file.write(content)
-    add_firmware(
+    db.add_firmware(
         type,
         hardware,
         firmware,
         description,
         time,
-        "firmwares/" + firmware_file.filename,
+        "firmwares/" + (firmware_file.filename or "firmware")
     )
     return {
         "filename": firmware_file.filename,
