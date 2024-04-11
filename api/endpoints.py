@@ -31,6 +31,7 @@ async def upload_file(
     hardware: Annotated[str, Form()],
     firmware: Annotated[str, Form()],
     description: Annotated[str, Form()],
+    hardware_int: Annotated[int, Form()],
     time: Annotated[NaiveDatetime, Form()],
     firmware_file: Annotated[UploadFile, File()],
 ) -> dict:
@@ -44,6 +45,7 @@ async def upload_file(
         hardware,
         firmware,
         description,
+        hardware_int,
         time,
         "firmwares/" + (firmware_file.filename or "firmware")
     )

@@ -13,6 +13,7 @@ class FirmwareFiles(Base):
     type: Mapped[str]
     hardware: Mapped[str]
     firmware: Mapped[str]
+    hardware_int: Mapped[int]
     description: Mapped[str]
     time: Mapped[datetime]
     url: Mapped[str]
