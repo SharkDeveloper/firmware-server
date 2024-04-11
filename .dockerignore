@@ -1,0 +1,15 @@
+README.md
+Makefile
+
+.git
+.gitignore
+.gitlab-ci.yml
+
+.mypy_cache
+.ruff_cache
+__pycache__
+.pytest_cache
+.coverage
+dist
+.lcov
+.vscode
