@@ -1,0 +1,50 @@
+version: '3.9'
+
+services:
+  fw_api:
+    build:
+      target: development
+      args:
+        - HTTP_PROXY=${HTTP_PROXY}
+        - HTTPS_PROXY=${HTTP_PROXY}
+    container_name: fw_api
+    env_file:
+      - .env
+    environment:
+      - POSTGRES_HOST=fw_db
+    depends_on:
+      fw_db:
+        condition: service_healthy
+    ports:
+      - ${SERVER_PORT}:${SERVER_PORT}
+    networks:
+      - fw_network
+    tty: true
+
+  fw_db:
+    image: postgres:15-alpine
+    container_name: fw_db
+    command: -p ${POSTGRES_PORT}
+    volumes:
+      - fw_postgres_data:/var/lib/postgresql/data
+    env_file:
+      - .env
+    ports:
+      - ${POSTGRES_PORT}:${POSTGRES_PORT}
+    networks:
+      - fw_network
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "sh -c 'pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}'"
+        ]
+      interval: 10s
+      timeout: 6s
+      retries: 6
+
+volumes:
+  fw_postgres_data:
+
+networks:
+  fw_network:

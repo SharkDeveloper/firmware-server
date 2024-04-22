@@ -8,5 +8,5 @@ class Firmware(BaseModel):
     description: str | None = None
     time: NaiveDatetime | None = None
     url: str | None = None
-    
+
     model_config = ConfigDict(from_attributes=True)

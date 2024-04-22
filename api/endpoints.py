@@ -12,7 +12,8 @@ router = APIRouter()
 
 db = Database()
 
-@router.post("/api/firmwares", response_model=list[Firmware],  response_model_exclude_none=True, **request_firmwares)  # type: ignore
+
+@router.post("/api/firmwares", response_model=list[Firmware], response_model_exclude_none=True, **request_firmwares)  # type: ignore
 async def firmwares(firmwares: FirmwareList) -> list:
     firmwaresList = []
     for firmware in firmwares.firmwares:
@@ -21,9 +22,11 @@ async def firmwares(firmwares: FirmwareList) -> list:
         firmwaresList.extend(firmware)
     return firmwaresList
 
+
 @router.get("/api/firmwares/all", response_model=list[Firmware], **get_firmwares)  # type: ignore
 async def firmwares() -> list:
     return db.get_firmwares("all", "all")
+
 
 @router.post("/api/upload", **upload_files)  # type: ignore
 async def upload_file(
@@ -47,7 +50,7 @@ async def upload_file(
         description,
         hardware_int,
         time,
-        "firmwares/" + (firmware_file.filename or "firmware")
+        "firmwares/" + (firmware_file.filename or "firmware"),
     )
     return {
         "filename": firmware_file.filename,

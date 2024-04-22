@@ -44,10 +44,20 @@ ENV DEBUG=True
 # Copying poetry and venv into image
 COPY --from=builder-base $VENV_PATH $VENV_PATH
 
-CMD ["uvicorn", "--host ${SERVER_HOST}", "--port ${SERVER_PORT}", "app.main:app", "--reload"]
+COPY . .
+
+RUN chmod +x /docker-entrypoint.sh
+ENTRYPOINT /docker-entrypoint.sh $0 $@
+CMD ["uvicorn", "--host ${SERVER_HOST}", "--port ${SERVER_PORT}", "main:app"]
 
 FROM python-base AS production
 ENV DEBUG=False
 
 # Copying poetry and venv into image
 COPY --from=builder-base $VENV_PATH $VENV_PATH
+
+COPY . .
+
+RUN chmod +x /docker-entrypoint.sh
+ENTRYPOINT /docker-entrypoint.sh $0 $@
+CMD ["gunicorn", "-c gunicorn_conf.py", "main:app"]

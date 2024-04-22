@@ -14,12 +14,12 @@ load_dotenv()
 # access to the values within the .ini file in use.
 config = context.config
 section = config.config_ini_section
-config.set_section_option(section, "DB_USER", os.getenv("DB_USER"))
-config.set_section_option(section, "DB_PASS", os.getenv("DB_PASS"))
-config.set_section_option(section, "DB_NAME", os.getenv("DB_NAME"))
-config.set_section_option(section, "DB_HOST", os.getenv("DB_HOST"))
-config.set_section_option(section, "DB_DRIVER", os.getenv("DB_DRIVER"))
-config.set_section_option(section, "DB_PORT", os.getenv("DB_PORT"))
+config.set_section_option(section, "DB_USER", os.getenv("POSTGRES_USER"))
+config.set_section_option(section, "DB_PASS", os.getenv("POSTGRES_PASSWORD"))
+config.set_section_option(section, "DB_NAME", os.getenv("POSTGRES_DB"))
+config.set_section_option(section, "DB_HOST", os.getenv("POSTGRES_HOST"))
+config.set_section_option(section, "DB_DRIVER", os.getenv("POSTGRES_DRIVER"))
+config.set_section_option(section, "DB_PORT", os.getenv("POSTGRES_PORT"))
 
 fileConfig(config.config_file_name)
 
