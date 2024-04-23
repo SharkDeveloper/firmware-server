@@ -1,15 +1,21 @@
+import tomllib
+
 from fastapi import FastAPI
-from os import environ
 from api import api_router
 from files import files_router
-from dotenv import load_dotenv
 
-load_dotenv()
 
+def get_version() -> str:
+    with open("pyproject.toml", "rb") as f:
+        data = tomllib.load(f)
+        return str(data["tool"]["poetry"]["version"])
+
+
+VERSION = get_version()
 
 app = FastAPI(
     debug=True,
-    version=environ["VERSION"],
+    version=VERSION,
 )
 
 

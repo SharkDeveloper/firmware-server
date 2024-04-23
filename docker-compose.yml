@@ -8,6 +8,8 @@ services:
         - HTTP_PROXY=${HTTP_PROXY}
         - HTTPS_PROXY=${HTTP_PROXY}
     container_name: fw_api
+    volumes:
+      - ./firmwares:/firmwares
     env_file:
       - .env
     environment:
@@ -45,6 +47,7 @@ services:
 
 volumes:
   fw_postgres_data:
+
 
 networks:
   fw_network:

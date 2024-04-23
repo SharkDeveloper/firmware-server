@@ -1,4 +1,5 @@
 import subprocess
+import tomllib
 
 import click
 
@@ -11,8 +12,16 @@ load_dotenv()
 REGISTRY_URL = getenv("REGISTRY_URL")
 REGISTRY_ID = getenv("REGISTRY_ID")
 IMAGE = getenv("IMAGE")
-VERSION = getenv("VERSION")
 HTTP_PROXY = getenv("HTTP_PROXY")
+
+
+def get_version() -> str:
+    with open("pyproject.toml", "rb") as f:
+        data = tomllib.load(f)
+        return str(data["tool"]["poetry"]["version"])
+
+
+VERSION = get_version()
 
 
 @click.command()
