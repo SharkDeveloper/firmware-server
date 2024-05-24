@@ -1,6 +1,6 @@
 [tool.poetry]
 name = "firmware-server"
-version = "0.3.0"
+version = "0.4.0"
 description = "Firmware server for updates"
 authors = ["Dobrynin Andrey <dobrinin@bolid.ru>"]
 readme = "README.md"

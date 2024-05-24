@@ -1,11 +1,12 @@
-from db import session
+from .session import get_session
 from sqlalchemy import select
 from models.firmwares import FirmwareFiles
-
+from fastapi import Depends
+from sqlalchemy.orm import Session
 
 class Database:
-    def __init__(self):
-        pass
+    def __init__(self, session: Session = Depends(get_session)):
+        self.session = session
 
     def add_firmware(
         self, type, hardware, firmware, description, hardware_int, time, url
@@ -19,13 +20,13 @@ class Database:
             time=time,
             url=url,
         )
-        session.add(new_firmware)
-        session.commit()
+        self.session.add(new_firmware)
+        self.session.commit()
 
     def get_firmwares(self, type, hardware) -> list[FirmwareFiles]:
         if type == "all":
             statement = select(FirmwareFiles).limit(100)
-            firmwares = session.execute(statement).scalars().all()
+            firmwares = self.session.execute(statement).scalars().all()
             return firmwares
         else:
             statement = (
@@ -35,5 +36,5 @@ class Database:
                 )
                 .limit(100)
             )
-            firmwares = session.execute(statement).scalars().all()
+            firmwares = self.session.execute(statement).scalars().all()
             return firmwares

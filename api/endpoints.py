@@ -1,7 +1,7 @@
 from typing import Annotated, Any
 
 import aiofiles
-from fastapi import APIRouter, File, Form, UploadFile
+from fastapi import APIRouter, File, Form, UploadFile, Depends
 from pydantic import NaiveDatetime
 from db.database import Database
 from .docs.firmware_api import request_firmwares, upload_files, get_firmwares
@@ -10,11 +10,11 @@ from db.schemas import Firmware
 
 router = APIRouter()
 
-db = Database()
+# db = Database()
 
 
 @router.post("/api/firmwares", response_model=list[Firmware], response_model_exclude_none=True, **request_firmwares)  # type: ignore
-async def firmwares(firmwares: FirmwareList) -> list:
+async def firmwares(firmwares: FirmwareList, db: Database = Depends(Database)) -> list:
     firmwaresList = []
     for firmware in firmwares.firmwares:
         firmware = db.get_firmwares(firmware.type, firmware.hardware)
@@ -24,7 +24,7 @@ async def firmwares(firmwares: FirmwareList) -> list:
 
 
 @router.get("/api/firmwares/all", response_model=list[Firmware], **get_firmwares)  # type: ignore
-async def firmwares() -> list:
+async def firmwares(db: Database = Depends(Database)) -> list:
     return db.get_firmwares("all", "all")
 
 
@@ -37,6 +37,7 @@ async def upload_file(
     hardware_int: Annotated[int, Form()],
     time: Annotated[NaiveDatetime, Form()],
     firmware_file: Annotated[UploadFile, File()],
+    db: Database = Depends(Database),
 ) -> dict:
     async with aiofiles.open(
         "firmwares/" + (firmware_file.filename or "firmware"), "wb"
