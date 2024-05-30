@@ -15,6 +15,6 @@ async def get_file(firmware_name: str) -> FileResponse:
     )
 
 
-@router.post("/file/upload-file")
-def upload_file(file: UploadFile) -> bytes:
-    return file.file.read()
+# @router.post("/file/upload-file")
+# def upload_file(file: UploadFile) -> bytes:
+#     return file.file.read()

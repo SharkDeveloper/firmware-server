@@ -32,7 +32,7 @@ class Database:
             statement = (
                 select(FirmwareFiles)
                 .where(
-                    FirmwareFiles.type == type, FirmwareFiles.hardware_int == hardware
+                    FirmwareFiles.type == type, FirmwareFiles.hardware == hardware
                 )
                 .limit(100)
             )
