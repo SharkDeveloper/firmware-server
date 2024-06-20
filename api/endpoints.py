@@ -18,7 +18,6 @@ async def firmwares(firmwares: FirmwareList, db: Database = Depends(Database)) -
     firmwaresList = []
     for firmware in firmwares.firmwares:
         firmware = db.get_firmwares(firmware.type, firmware.hardware)
-        print(firmware)
         firmwaresList.extend(firmware)
     return firmwaresList
 

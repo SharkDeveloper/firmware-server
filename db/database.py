@@ -4,6 +4,7 @@ from models.firmwares import FirmwareFiles
 from fastapi import Depends
 from sqlalchemy.orm import Session
 
+
 class Database:
     def __init__(self, session: Session = Depends(get_session)):
         self.session = session
@@ -32,7 +33,9 @@ class Database:
             statement = (
                 select(FirmwareFiles)
                 .where(
-                    FirmwareFiles.type == type, FirmwareFiles.hardware == hardware
+                    FirmwareFiles.type == type,
+                    FirmwareFiles.hardware.like(f"{hardware.split('.')[0]}%"),
+                    # FirmwareFiles.hardware == hardware,
                 )
                 .limit(100)
             )
