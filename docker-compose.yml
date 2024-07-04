@@ -45,8 +45,28 @@ services:
       timeout: 6s
       retries: 6
 
+  minio:
+    image: minio/minio
+    container_name: minio_db
+    ports:
+      - ${MINIO_PORT}:${MINIO_PORT}
+    environment:
+      - MINIO_ROOT_USER=${MINIO_ROOT_USER}
+      - MINIO_ROOT_PASSWORD=${MINIO_ROOT_PASSWORD}
+    volumes:
+      - fw_minio_data:/data_minio
+    command: minio server /data_minio --console-address :9001
+    networks:
+      - fw_network
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:${MINIO_PORT}/minio/health/live" ]
+      interval: 10s
+      timeout: 6s
+      retries: 6
+
 volumes:
   fw_postgres_data:
+  fw_minio_data:
 
 
 networks:
