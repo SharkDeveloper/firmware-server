@@ -15,7 +15,7 @@ services:
     environment:
       - POSTGRES_HOST=fw_db
     depends_on:
-      fw_db:
+      minio:
         condition: service_healthy
     ports:
       - ${SERVER_PORT}:${SERVER_PORT}
@@ -23,30 +23,27 @@ services:
       - fw_network
     tty: true
 
-  fw_db:
-    image: postgres:15-alpine
-    container_name: fw_db
-    command: -p ${POSTGRES_PORT}
-    volumes:
-      - fw_postgres_data:/var/lib/postgresql/data
-    env_file:
-      - .env
+  minio:
+    image: minio/minio
+    container_name: minio_db
     ports:
-      - ${POSTGRES_PORT}:${POSTGRES_PORT}
+      - ${MINIO_PORT}:${MINIO_PORT}
+    environment:
+      - MINIO_ROOT_USER=${MINIO_ROOT_USER}
+      - MINIO_ROOT_PASSWORD=${MINIO_ROOT_PASSWORD}
+    volumes:
+      - fw_minio_data:/data_minio
+    command: minio server /data_minio --console-address :${MINIO_PORT}
     networks:
       - fw_network
     healthcheck:
-      test:
-        [
-          "CMD-SHELL",
-          "sh -c 'pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}'"
-        ]
+      test: [ "CMD", "curl", "-f", "http://${MINIO_HOST}:${MINIO_PORT}/minio/health/live" ]
       interval: 10s
       timeout: 6s
       retries: 6
 
 volumes:
-  fw_postgres_data:
+  fw_minio_data:
 
 
 networks:
