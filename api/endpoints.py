@@ -1,16 +1,20 @@
 from typing import Annotated, Any
 
 import aiofiles
-from fastapi import APIRouter, File, Form, UploadFile, Depends
+from fastapi import APIRouter, File, Form, UploadFile, Depends, HTTPException, status
 from pydantic import NaiveDatetime
 from db.database import Database
-from .docs.firmware_api import request_firmwares, upload_files, get_firmwares
+from .docs.firmware_api import (
+    request_firmwares,
+    upload_files,
+    get_firmwares,
+    del_firmware,
+    edit_firmware,
+)
 from .schemas import FirmwareList
 from db.schemas import Firmware
 
 router = APIRouter()
-
-# db = Database()
 
 
 @router.post("/api/firmwares", response_model=list[Firmware], response_model_exclude_none=True, **request_firmwares)  # type: ignore
@@ -38,47 +42,57 @@ async def upload_file(
     firmware_file: Annotated[UploadFile, File()],
     db: Database = Depends(Database),
 ) -> dict:
-    async with aiofiles.open(
-        "firmwares/" + (firmware_file.filename or "firmware"), "wb"
-    ) as out_file:
-        content = firmware_file.file.read()
-        await out_file.write(content)
-    db.add_firmware(
-        type,
-        hardware,
-        firmware,
-        description,
-        hardware_int,
-        time,
-        "firmwares/" + (firmware_file.filename or "firmware"),
+    firmware_file_bytes = await firmware_file.read()
+    try:
+        db.add_firmware(
+            type,
+            hardware,
+            firmware,
+            description,
+            hardware_int,
+            time,
+            (firmware_file.filename or "firmware"),
+            firmware_file,
+            firmware_file_bytes,
+        )
+        return {
+            "filename": firmware_file.filename,
+            "content_type": firmware_file.content_type,
+        }
+    except ValueError as e:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(e)
+        )
+    except:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="Неверные параметры запроса",
+        )
+
+
+@router.post("/api/delete/{filename}", **del_firmware)  # type: ignore
+async def delete_firmware(filename: str, db: Database = Depends(Database)) -> dict:
+    result = db.del_firmware(filename)
+    if result:
+        return {"status": "Success"}
+    raise HTTPException(
+        status_code=status.HTTP_404_NOT_FOUND,
+        detail="Прошивка в базе данных не найдена",
     )
-    return {
-        "filename": firmware_file.filename,
-        "content_type": firmware_file.content_type,
-    }
 
 
-# async def upload_file(firmware: UploadFirmware = Form(...), firmware_file: UploadFile = File(...) ) -> bytes:
-#     form_data = firmware_file.file.read()
-#     return form_data
-
-# @router.post("/files/")
-# async def create_file(
-#         token: Annotated[str, Form()],
-#         file: Annotated[bytes, File()],
-#         fileb: Annotated[UploadFile, File()],
-#         ) -> Any:
-#         return {
-#             "file_size": len(file),
-#             "token": token,
-#             "fileb_content_type": fileb.content_type,
-#         }
-# @router.get("/db_check")
-# def db_check() -> str:
-#     conn = psycopg.connect("dbname=testdb user=postgres password=postgres host=localhost port=5432")
-#     try:
-#         return "db connected"
-#     except BaseException:
-#         return "db not connected"
-#     finally:
-#         conn.close()
+@router.post("/api/edit/", **edit_firmware)
+async def edit_firmware(
+    filename: Annotated[str, Form()],
+    description: Annotated[str, Form()],
+    db: Database = Depends(Database),
+) -> dict:
+    try:
+        result = db.edit_firmware(filename, description)
+        if result:
+            return {"status": "Success"}
+    except:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Не удалось изменить запись в базе данных",
+        )
