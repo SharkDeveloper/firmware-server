@@ -14,11 +14,11 @@ services:
       - .env
     environment:
       - POSTGRES_HOST=fw_db
-      - MINIO_HOST=minio_db
+      - MINIO_HOST=minio-db
     depends_on:
       fw_db:
         condition: service_healthy
-      minio_db:
+      minio-db:
         condition: service_healthy
     ports:
       - ${SERVER_PORT}:${SERVER_PORT}
@@ -48,21 +48,22 @@ services:
       timeout: 6s
       retries: 6
 
-  minio_db:
+  minio-db:
     image: minio/minio
-    container_name: minio_db
+    container_name: minio-db
     ports:
-      - ${MINIO_PORT}:${MINIO_PORT}
+      - ${MINIO_WEB_PORT}:${MINIO_WEB_PORT}
+      - ${MINIO_API_PORT}:${MINIO_API_PORT}
     environment:
       - MINIO_ROOT_USER=${MINIO_ROOT_USER}
       - MINIO_ROOT_PASSWORD=${MINIO_ROOT_PASSWORD}
     volumes:
       - fw_minio_data:/data_minio
-    command: minio server /data_minio --console-address :${MINIO_PORT}
+    command: server /data_minio --console-address ${MINIO_HOST}:${MINIO_WEB_PORT} --address ${MINIO_HOST}:${MINIO_API_PORT}
     networks:
       - fw_network
     healthcheck:
-      test: [ "CMD", "curl", "-f", "http://${MINIO_HOST}:${MINIO_PORT}/minio/health/live" ]
+      test: [ "CMD", "curl", "-f", "http://${MINIO_HOST}:${MINIO_WEB_PORT}/minio/health/live" ]
       interval: 10s
       timeout: 6s
       retries: 6
