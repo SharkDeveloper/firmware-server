@@ -2,19 +2,18 @@ from fastapi import Depends, HTTPException, status, APIRouter
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
 from typing import Annotated
-from .security import (
-    pwd_context,
-    create_access_token,
-    get_current_user,
-    authenticate_user,
-)
 
 from .config import JWT_ACCESS_TOKEN_EXPIRE_MINUTES
 from db.database import Database
 from models.users import User
 from .schemas import UserCreate, UserDelete, StatusResponse, TokenResponse
 from .docs.auth_requests import request_register, request_del_user, request_token
-
+from .security import (
+    pwd_context,
+    create_access_token,
+    get_current_user,
+    authenticate_user,
+)
 
 import datetime
 
@@ -27,7 +26,7 @@ async def register_user(
     user: UserCreate,
     db: Session = Depends(Database),
     current_user: User = Depends(get_current_user),
-):
+) -> dict:
     if not current_user.is_superuser:
         raise HTTPException(
             status_code=403,
@@ -68,7 +67,7 @@ async def delete_user(
     user: UserDelete,
     db: Session = Depends(Database),
     current_user: User = Depends(get_current_user),
-):
+) -> dict:
     if current_user.is_superuser:
         raise HTTPException(
             status_code=403,
