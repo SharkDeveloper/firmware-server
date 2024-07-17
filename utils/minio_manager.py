@@ -1,6 +1,8 @@
 from minio import Minio
 from io import BytesIO
 
+from urllib3 import BaseHTTPResponse
+
 
 class MinIOService:
     """
@@ -49,9 +51,12 @@ class MinIOService:
         existing_objects = self.client.list_objects(bucket_name, prefix=object_name)
         if any(obj.object_name == object_name for obj in existing_objects):
             raise ValueError(f"Объект {object_name} уже существует")
+        file_format = object_name.split(".")[-1]
+        if file_format not in self.VALID_FILE_FORMATS:
+            raise ValueError(f"Неверный формат файла: {file_format}")
         self.client.put_object(bucket_name, object_name, BytesIO(data), len(data))
 
-    def get_object(self, bucket_name: str, object_name: str) -> bytes:
+    def get_object(self, bucket_name: str, object_name: str) -> BaseHTTPResponse:
         """
         Скачивает объект из бакета.
 
@@ -60,14 +65,12 @@ class MinIOService:
             object_name (str): имя объекта.
 
         Returns:
-            bytes: данные объекта.
+            BaseHTTPResponse: данные объекта.
         """
-        try:
-            response = self.client.get_object(bucket_name, object_name)
-            return response.data
-        finally:
-            response.close()
-            response.release_conn()
+        response = self.client.get_object(bucket_name, object_name)
+        return response
+
+            
 
     def remove_object(self, bucket_name: str, object_name: str) -> None:
         """
