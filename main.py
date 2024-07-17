@@ -2,8 +2,8 @@ import tomllib
 from fastapi.staticfiles import StaticFiles
 
 from fastapi import FastAPI
-from api import api_router
-from files import files_router
+from firmwares import firmwares_router
+from auth import auth_router
 
 
 def get_version() -> str:
@@ -19,11 +19,5 @@ app = FastAPI(
     version=VERSION,
 )
 
-app.include_router(api_router)
-app.include_router(files_router)
-
-
-app.mount(
-    "/firmwares",
-    StaticFiles(directory="firmwares"),
-)
+app.include_router(firmwares_router)
+app.include_router(auth_router)

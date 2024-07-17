@@ -24,7 +24,7 @@ request_firmwares: Docs = {
     },
 }
 
-request_files: Docs = {
+request_file: Docs = {
     "summary": "Ответ на запрос файла прошивки из списка",
     "description": """
     ```
