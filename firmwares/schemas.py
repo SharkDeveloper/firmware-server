@@ -10,7 +10,7 @@ class FirmwareList(BaseModel):
 class SendFile(BaseModel):
      url: FileUrl
 
-class UploadFile(BaseModel):
+class AddFile(BaseModel):
     filename: str
     content_type: str
 

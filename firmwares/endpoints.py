@@ -14,7 +14,7 @@ from .docs.firmware_api import (
     edit_firmware,
     request_file
 )
-from .schemas import FirmwareList, SendFile, UploadFile, StatusResponse
+from .schemas import FirmwareList, SendFile, AddFile, StatusResponse
 from db.schemas import Firmware
 from auth.security import oauth2_scheme
 
@@ -25,7 +25,6 @@ router = APIRouter()
 async def firmwares(
     firmwares: FirmwareList,
     db: Database = Depends(Database),
-    token: str = Depends(oauth2_scheme),
 ) -> list:
     firmwaresList = []
     for firmware in firmwares.firmwares:
@@ -36,12 +35,12 @@ async def firmwares(
 
 @router.get("/api/firmwares/all", response_model=list[Firmware], **get_firmwares)  # type: ignore
 async def firmwares_all(
-    db: Database = Depends(Database), token: str = Depends(oauth2_scheme)
+    db: Database = Depends(Database)
 ) -> list:
     return db.get_firmwares("all", "all")
 
 
-@router.post("/api/upload", response_model=UploadFile, **upload_files)  # type: ignore
+@router.post("/api/upload", response_model=AddFile, **upload_files)  # type: ignore
 async def upload_file(
     type: Annotated[str, Form()],
     hardware: Annotated[str, Form()],
@@ -112,7 +111,7 @@ async def edit_firmware(
 
 @router.get("/api/file/{firmware_name}",response_model=SendFile,  **request_file)  # type: ignore
 async def get_file(
-    firmware_name: str, token: str = Depends(oauth2_scheme),
+    firmware_name: str, 
     db: Database = Depends(Database)
 ) -> StreamingResponse:    
     print(token)
