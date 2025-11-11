@@ -32,7 +32,7 @@ def main(no_proxy: bool) -> None:
         "docker",
         "build",
         "--target",
-        "development",
+        "production",
         "-t",
         tag,
         "-f",
